@@ -31,16 +31,16 @@ smx ls                         # List configured profiles (fzf-enhanced)
 Create `~/.config/smx/profiles` (TOML format):
 
 ```toml
-[fast]
-host = "keisuke@192.168.1.10"
+[myserver]
+host = "user@192.168.0.10"
 windows = [
   { name = "code", dir = "~/projects" },
   { name = "logs", dir = "/var/log" },
   { name = "shell", dir = "~" }
 ]
 
-[mac]
-host = "keisuke@mac.local"
+[laptop]
+host = "user@laptop.local"
 windows = [
   { name = "work", dir = "~/" },
   { name = "shell", dir = "~" }
@@ -55,13 +55,13 @@ The session name defaults to `$(hostname -s)` of your local machine:
 
 | From | To | Session created on remote |
 |------|----|--------------------------|
-| mac  | `smx fast` | `mac` session on fast |
-| fast | `smx mac`  | `fast` session on mac |
+| laptop  | `smx myserver` | `laptop` session on myserver |
+| myserver | `smx laptop`  | `myserver` session on laptop |
 
 Override the session name:
 
 ```bash
-SMX_SESSION_NAME=work smx fast
+SMX_SESSION_NAME=work smx myserver
 ```
 
 ## Requirements
@@ -76,6 +76,6 @@ SMX_SESSION_NAME=work smx fast
 Watch what's happening on another machine without disturbing the session:
 
 ```bash
-smx peek fast          # pick session with fzf
-smx peek fast mac      # watch the "mac" session on fast
+smx peek myserver             # pick session with fzf
+smx peek myserver laptop      # watch the "laptop" session on myserver
 ```
