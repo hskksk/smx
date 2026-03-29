@@ -30,10 +30,12 @@ smx ${SMX_VERSION} - Session Multiplexer
 
 Usage:
   smx <profile>          Create or attach to a tmux session (name = profile)
+  smx attach             Pick a profile with fzf and attach
+  smx attach <profile>   Create or attach to a tmux session (name = profile)
   smx peek               List local sessions and attach read-only (fzf)
   smx peek <session>     Attach to a specific session read-only
   smx sessions           List local tmux sessions
-  smx ls                 List configured profiles
+  smx ls                 List configured profiles and their windows
   smx version            Show version
   smx help               Show this help
 
@@ -51,11 +53,35 @@ case "$cmd" in
     echo "smx $SMX_VERSION"
     ;;
   ls | list)
-    if command -v fzf &>/dev/null && [[ -t 1 ]]; then
-      smx_config_list | fzf --prompt="Profile > " --height=40% --reverse
-    else
-      smx_config_list
+    smx_config_list | while read -r profile; do
+      smx_config_show "$profile"
+    done
+    ;;
+  attach)
+    profile="${2:-}"
+    if [[ -z "$profile" ]]; then
+      if ! command -v fzf &>/dev/null; then
+        echo "smx: fzf is required for interactive profile selection" >&2
+        exit 1
+      fi
+      local smx_bin="${BASH_SOURCE[0]}"
+      profile=$(smx_config_list | fzf \
+        --prompt="Attach to profile > " \
+        --height=60% \
+        --reverse \
+        --preview="SMX_CONFIG=${SMX_CONFIG_FILE} ${smx_bin} show {}" \
+        --preview-window=right:50%)
+      [[ -z "$profile" ]] && exit 0
     fi
+    smx_connect "$profile"
+    ;;
+  show)
+    profile="${2:-}"
+    if [[ -z "$profile" ]]; then
+      echo "smx: usage: smx show <profile>" >&2
+      exit 1
+    fi
+    smx_config_show "$profile"
     ;;
   sessions)
     smx_sessions

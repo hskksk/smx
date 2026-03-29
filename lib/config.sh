@@ -23,6 +23,16 @@ smx_config_check() {
   fi
 }
 
+# Print a human-readable summary of one profile's windows
+smx_config_show() {
+  local profile="$1"
+  smx_config_check "$profile" || return 1
+  echo "[$profile]"
+  while IFS=$'\t' read -r name dir; do
+    printf '  %-12s %s\n' "$name" "$dir"
+  done < <(smx_config_windows "$profile")
+}
+
 # Output each window as "name<TAB>dir", one per line
 smx_config_windows() {
   local profile="$1"
