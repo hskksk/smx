@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-SMX_VERSION="0.2.0"
+SMX_VERSION="0.3.0"
 
 # Resolve the directory where this script lives, following symlinks
 _smx_dir() {

@@ -1,6 +1,6 @@
 {
   "name": "smx",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Session Multiplexer - profile-based tmux session management",
   "bin": {
     "smx": "./bin/smx"
