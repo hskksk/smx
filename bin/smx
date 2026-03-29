@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# smx - SSH with Multiplexer
+# smx - Session Multiplexer
 # https://github.com/hskksk/smx
 
 set -euo pipefail
 
-SMX_VERSION="0.1.0"
+SMX_VERSION="0.2.0"
 
 # Resolve the directory where this script lives, following symlinks
 _smx_dir() {
@@ -20,29 +20,24 @@ _smx_dir() {
 
 SMX_ROOT="$(_smx_dir)"
 
-# Source library files
 source "${SMX_ROOT}/lib/config.sh"
 source "${SMX_ROOT}/lib/connect.sh"
 source "${SMX_ROOT}/lib/peek.sh"
 
 usage() {
   cat <<EOF
-smx ${SMX_VERSION} - SSH with Multiplexer
+smx ${SMX_VERSION} - Session Multiplexer
 
 Usage:
-  smx <profile>                  Connect to profile, create/attach own session
-  smx peek <profile>             List remote sessions and attach read-only (fzf)
-  smx peek <profile> <session>   Attach to specific session read-only
-  smx sessions <profile>         List tmux sessions on remote
-  smx ls                         List configured profiles
-  smx version                    Show version
-  smx help                       Show this help
+  smx <profile>          Create or attach to a tmux session (name = profile)
+  smx peek               List local sessions and attach read-only (fzf)
+  smx peek <session>     Attach to a specific session read-only
+  smx sessions           List local tmux sessions
+  smx ls                 List configured profiles
+  smx version            Show version
+  smx help               Show this help
 
-Session naming:
-  By default, the session name is \$(hostname -s) of the local machine.
-  Override with: SMX_SESSION_NAME=myname smx <profile>
-
-Config file: \${SMX_CONFIG:-\${HOME}/.config/smx/profiles}
+Config file: \${SMX_CONFIG:-\${HOME}/.config/smx/profiles.toml}
 EOF
 }
 
@@ -57,31 +52,19 @@ case "$cmd" in
     ;;
   ls | list)
     if command -v fzf &>/dev/null && [[ -t 1 ]]; then
-      smx_config_list | fzf --prompt="Profile > " --height=40% --reverse \
-        --preview="smx sessions {}" --preview-window=right:50%
+      smx_config_list | fzf --prompt="Profile > " --height=40% --reverse
     else
       smx_config_list
     fi
     ;;
   sessions)
-    profile="${2:-}"
-    if [[ -z "$profile" ]]; then
-      echo "smx: usage: smx sessions <profile>" >&2
-      exit 1
-    fi
-    smx_sessions "$profile"
+    smx_sessions
     ;;
   peek)
-    profile="${2:-}"
-    if [[ -z "$profile" ]]; then
-      echo "smx: usage: smx peek <profile> [session]" >&2
-      exit 1
-    fi
-    session="${3:-}"
-    smx_peek "$profile" "$session"
+    session="${2:-}"
+    smx_peek "$session"
     ;;
   *)
-    # Treat first arg as profile name
     smx_connect "$cmd"
     ;;
 esac

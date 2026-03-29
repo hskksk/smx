@@ -1,7 +1,7 @@
 {
   "name": "smx",
-  "version": "0.1.0",
-  "description": "SSH with Multiplexer - tmux session management over SSH",
+  "version": "0.2.0",
+  "description": "Session Multiplexer - profile-based tmux session management",
   "bin": {
     "smx": "./bin/smx"
   },
@@ -10,11 +10,10 @@
     "node": ">=14"
   },
   "keywords": [
-    "ssh",
     "tmux",
+    "session",
     "multiplexer",
-    "terminal",
-    "session"
+    "terminal"
   ],
   "author": "hskksk",
   "license": "MIT",
