@@ -1,0 +1,25 @@
+{
+  "name": "smx",
+  "version": "0.1.0",
+  "description": "SSH with Multiplexer - tmux session management over SSH",
+  "bin": {
+    "smx": "./bin/smx"
+  },
+  "scripts": {},
+  "engines": {
+    "node": ">=14"
+  },
+  "keywords": [
+    "ssh",
+    "tmux",
+    "multiplexer",
+    "terminal",
+    "session"
+  ],
+  "author": "hskksk",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hskksk/smx.git"
+  }
+}
