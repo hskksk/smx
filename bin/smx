@@ -8,14 +8,14 @@ SMX_VERSION="0.3.0"
 
 # Resolve the directory where this script lives, following symlinks
 _smx_dir() {
-  local src="${BASH_SOURCE[0]}"
-  while [[ -L "$src" ]]; do
-    local dir
-    dir="$(cd -P "$(dirname "$src")" && pwd)"
-    src="$(readlink "$src")"
-    [[ "$src" != /* ]] && src="$dir/$src"
-  done
-  cd -P "$(dirname "$src")/.." && pwd
+    local src="${BASH_SOURCE[0]}"
+    while [[ -L "$src" ]]; do
+        local dir
+        dir="$(cd -P "$(dirname "$src")" && pwd)"
+        src="$(readlink "$src")"
+        [[ "$src" != /* ]] && src="$dir/$src"
+    done
+    cd -P "$(dirname "$src")/.." && pwd
 }
 
 SMX_ROOT="$(_smx_dir)"
@@ -25,7 +25,7 @@ source "${SMX_ROOT}/lib/connect.sh"
 source "${SMX_ROOT}/lib/peek.sh"
 
 usage() {
-  cat <<EOF
+    cat <<EOF
 smx ${SMX_VERSION} - Session Multiplexer
 
 Usage:
@@ -36,6 +36,7 @@ Usage:
   smx peek <session>     Attach to a specific session read-only
   smx sessions           List local tmux sessions
   smx ls                 List configured profiles and their windows
+  smx show <profile>     Show a single profile's window layout
   smx version            Show version
   smx help               Show this help
 
@@ -46,51 +47,51 @@ EOF
 cmd="${1:-}"
 
 case "$cmd" in
-  "" | help | --help | -h)
+"" | help | --help | -h)
     usage
     ;;
-  version | --version | -v)
+version | --version | -v)
     echo "smx $SMX_VERSION"
     ;;
-  ls | list)
+ls | list)
     smx_config_list | while read -r profile; do
-      smx_config_show "$profile"
+        smx_config_show "$profile"
     done
     ;;
-  attach)
+attach)
     profile="${2:-}"
     if [[ -z "$profile" ]]; then
-      if ! command -v fzf &>/dev/null; then
-        echo "smx: fzf is required for interactive profile selection" >&2
-        exit 1
-      fi
-      local smx_bin="${BASH_SOURCE[0]}"
-      profile=$(smx_config_list | fzf \
-        --prompt="Attach to profile > " \
-        --height=60% \
-        --reverse \
-        --preview="SMX_CONFIG=${SMX_CONFIG_FILE} ${smx_bin} show {}" \
-        --preview-window=right:50%)
-      [[ -z "$profile" ]] && exit 0
+        if ! command -v fzf &>/dev/null; then
+            echo "smx: fzf is required for interactive profile selection" >&2
+            exit 1
+        fi
+        smx_bin="${BASH_SOURCE[0]}"
+        profile=$(smx_config_list | fzf \
+            --prompt="Attach to profile > " \
+            --height=60% \
+            --reverse \
+            --preview="SMX_CONFIG=${SMX_CONFIG_FILE} ${smx_bin} show {}" \
+            --preview-window=right:50%)
+        [[ -z "$profile" ]] && exit 0
     fi
     smx_connect "$profile"
     ;;
-  show)
+show)
     profile="${2:-}"
     if [[ -z "$profile" ]]; then
-      echo "smx: usage: smx show <profile>" >&2
-      exit 1
+        echo "smx: usage: smx show <profile>" >&2
+        exit 1
     fi
     smx_config_show "$profile"
     ;;
-  sessions)
+sessions)
     smx_sessions
     ;;
-  peek)
+peek)
     session="${2:-}"
     smx_peek "$session"
     ;;
-  *)
+*)
     smx_connect "$cmd"
     ;;
 esac

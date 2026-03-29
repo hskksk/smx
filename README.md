@@ -20,10 +20,13 @@ ln -sf ~/.local/share/smx/bin/smx ~/bin/smx
 
 ```bash
 smx <profile>          # Create or attach session (name = profile name)
+smx attach             # Pick a profile with fzf (with window preview) and attach
+smx attach <profile>   # Same as smx <profile>
 smx peek               # Pick a local session with fzf and attach read-only
 smx peek <session>     # Attach to a specific session read-only
 smx sessions           # List local tmux sessions
-smx ls                 # List configured profiles
+smx ls                 # List all profiles and their window layouts
+smx show <profile>     # Show a single profile's window layout
 ```
 
 ## Configuration
@@ -53,11 +56,24 @@ Windows are created only when the session doesn't exist yet. On reconnect, the e
 # SSH into your server however you like, then:
 $ smx myserver
 
-# First run: creates tmux session "myserver" with defined windows
+# First run: creates tmux session "myserver" with the defined windows
 # Subsequent runs: reattaches to the existing "myserver" session
 ```
 
-The session name equals the profile name. No hostname detection, no magic.
+The session name equals the profile name.
+
+## attach — interactive profile picker
+
+`smx attach` launches fzf with a preview pane showing each profile's window layout:
+
+```
+  myserver   [myserver]
+  laptop       code         ~/projects
+             ▶  logs         /var/log
+               shell        ~
+```
+
+Select a profile and press Enter to attach.
 
 ## peek / read-only
 
@@ -72,4 +88,4 @@ smx peek myserver      # attach directly, read-only
 
 - `bash` 4.0+
 - `tmux`
-- `fzf` (optional, for interactive selection)
+- `fzf` (optional, required only for `smx attach` and `smx peek` without arguments)
