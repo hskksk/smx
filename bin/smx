@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-SMX_VERSION="0.3.0"
+SMX_VERSION="0.4.0"
 
 # Resolve the directory where this script lives, following symlinks
 _smx_dir() {
@@ -34,6 +34,9 @@ Usage:
   smx attach <profile>   Create or attach to a tmux session (name = profile)
   smx peek               List local sessions and attach read-only (fzf)
   smx peek <session>     Attach to a specific session read-only
+  smx kill               Pick a session with fzf and kill it
+  smx kill <session>     Kill a specific tmux session
+  smx reset <profile>    Kill and recreate a session from profile
   smx sessions           List local tmux sessions
   smx ls                 List configured profiles and their windows
   smx show <profile>     Show a single profile's window layout
@@ -83,6 +86,17 @@ show)
         exit 1
     fi
     smx_config_show "$profile"
+    ;;
+kill)
+    smx_kill "${2:-}"
+    ;;
+reset)
+    profile="${2:-}"
+    if [[ -z "$profile" ]]; then
+        echo "smx: usage: smx reset <profile>" >&2
+        exit 1
+    fi
+    smx_reset "$profile"
     ;;
 sessions)
     smx_sessions
