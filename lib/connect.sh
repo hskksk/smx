@@ -12,6 +12,7 @@ smx_connect() {
     local first=1
     while IFS=$'\t' read -r name dir; do
       dir="${dir:-~}"
+      dir="${dir/#\~/$HOME}"
       if ((first)); then
         tmux new-session -d -s "$session" -n "$name" -c "$dir"
         first=0
